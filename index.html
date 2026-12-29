@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pet Shop Amigo Fiel — Gestão Rápida</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #F4F7F6;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.22s ease-out forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="pb-24 md:pb-10">
+
+  <!-- Cabeçalho Superior Fixo (Azul Moderno + Destaque Âmbar) -->
+  <header class="bg-[#0F3D75] text-white sticky top-0 z-30 shadow-md border-b-2 border-[#F59E0B]">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#F59E0B] flex items-center justify-center shadow-inner shrink-0 text-xl">
+          🐾
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 id="nomePetShopDisplay" class="font-extrabold text-base sm:text-lg tracking-tight leading-tight">Pet Shop Amigo Fiel</h1>
+            <button onclick="abrirModalNomeLoja()" title="Alterar nome do Pet Shop" class="text-amber-200 hover:text-white p-1 rounded-lg transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-[11px] sm:text-xs text-blue-100 font-medium">Balcão & Banho Sincronizado</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo Rápido no Topo -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="bg-[#164F94] border border-amber-300/30 rounded-xl px-3 py-1.5 text-right">
+          <p class="text-[10px] uppercase tracking-wider text-amber-200 font-semibold">Entrou Hoje</p>
+          <p id="headerTotalHoje" class="text-sm sm:text-base font-extrabold text-white">R$ 0,00</p>
+        </div>
+        <button onclick="resetarDemo()" title="Restaurar demonstração" class="hidden sm:flex items-center gap-1 text-xs bg-white/10 hover:bg-white/20 text-slate-100 px-2.5 py-2 rounded-xl transition">
+          <span>↺ Resetar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegação Desktop (Topo) -->
+    <nav class="hidden md:block bg-[#164F94] border-t border-white/10">
+      <div class="max-w-5xl mx-auto px-4 flex gap-2 py-2 overflow-x-auto no-scrollbar">
+        <button onclick="mudarAba('agenda')" id="desk-tab-agenda" class="desk-tab flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition bg-[#F59E0B] text-white shadow">
+          <span>🛁 Banho & Tosa</span>
+          <span id="desk-badge-agenda" class="bg-white/25 text-white text-xs px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="mudarAba('pets')" id="desk-tab-pets" class="desk-tab flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition text-blue-50 hover:bg-white/10">
+          <span>🐶 Fichas dos Pets</span>
+        </button>
+        <button onclick="mudarAba('taxidog')" id="desk-tab-taxidog" class="desk-tab flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition text-blue-50 hover:bg-white/10">
+          <span>🚐 Busca & Entrega</span>
+          <span id="desk-badge-taxidog" class="bg-amber-400 text-[#0F3D75] font-extrabold text-xs px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="mudarAba('delivery')" id="desk-tab-delivery" class="desk-tab flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition text-blue-50 hover:bg-white/10">
+          <span>📦 Delivery</span>
+          <span id="desk-badge-delivery" class="bg-white/20 text-white text-xs px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="mudarAba('caixa')" id="desk-tab-caixa" class="desk-tab flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition text-blue-50 hover:bg-white/10">
+          <span>💰 Caixa</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-5xl mx-auto px-4 pt-4 sm:pt-6">
+
+    <!-- ==================== ABA 1: AGENDAMENTO DE BANHO & TOSA ==================== -->
+    <section id="sec-agenda" class="space-y-4 animate-slide-up">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#0F3D75]">Agenda de Banho & Tosa — Hoje</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Acompanhe os horários e avise no WhatsApp quando ficar pronto</p>
+        </div>
+        <button onclick="abrirModalNovoAgendamento()" class="w-full sm:w-auto bg-[#F59E0B] hover:bg-[#D97706] active:scale-[0.98] text-white font-extrabold px-5 py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 text-sm sm:text-base transition">
+          <span>+ Agendar Pet</span>
+        </button>
+      </div>
+
+      <!-- Mini Cards de Status -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase">Aguardando</p>
+          <p id="statAgendaAguardando" class="text-xl sm:text-2xl font-extrabold text-[#0F3D75] mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase">No Banho</p>
+          <p id="statAgendaBanho" class="text-xl sm:text-2xl font-extrabold text-[#F59E0B] mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase">Prontos</p>
+          <p id="statAgendaProntos" class="text-xl sm:text-2xl font-extrabold text-[#16A34A] mt-0.5">0</p>
+        </div>
+      </div>
+
+      <div id="listaAgenda" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== ABA 2: FICHA DOS PETS ==================== -->
+    <section id="sec-pets" class="hidden space-y-4 animate-slide-up">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#0F3D75]">Fichas dos Pets</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Raça, porte, tutor, WhatsApp e alertas (alergias, medo do secador)</p>
+        </div>
+        <button onclick="abrirModalNovoPet()" class="w-full sm:w-auto bg-[#0F3D75] hover:bg-[#164F94] text-white font-extrabold px-5 py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 text-sm sm:text-base transition">
+          <span>+ Cadastrar Pet</span>
+        </button>
+      </div>
+
+      <!-- Busca rápida -->
+      <div class="bg-white p-3 rounded-2xl border border-slate-200/90 shadow-sm">
+        <input type="text" id="buscaPetInput" oninput="renderizarPets()" placeholder="🔍 Buscar por nome do pet ou tutor..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-[#0F3D75]" />
+      </div>
+
+      <div id="listaPets" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== ABA 3: FILA DE BUSCA E ENTREGA (TÁXI DOG) ==================== -->
+    <section id="sec-taxidog" class="hidden space-y-4 animate-slide-up">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#0F3D75]">Fila de Busca & Entrega (Táxi Dog)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Endereços, quem buscar/devolver e o valor da taxa do serviço</p>
+        </div>
+        <button onclick="abrirModalNovoTaxiDog()" class="w-full sm:w-auto bg-[#F59E0B] hover:bg-[#D97706] text-white font-extrabold px-5 py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 text-sm sm:text-base transition">
+          <span>+ Nova Corrida</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Pendentes na Fila</p>
+          <p id="statTaxiPendentes" class="text-2xl font-extrabold text-[#F59E0B] mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Total em Taxas Hoje</p>
+          <p id="statTaxiTotalTaxas" class="text-2xl font-extrabold text-[#0F3D75] mt-0.5">R$ 0,00</p>
+        </div>
+      </div>
+
+      <div id="listaTaxiDog" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== ABA 4: DELIVERY (RAÇÃO / PRODUTOS) ==================== -->
+    <section id="sec-delivery" class="hidden space-y-4 animate-slide-up">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#0F3D75]">Delivery de Ração & Produtos</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pedidos por WhatsApp com cálculo de troco e baixa no caixa</p>
+        </div>
+        <button onclick="abrirModalNovoDelivery()" class="w-full sm:w-auto bg-[#F59E0B] hover:bg-[#D97706] text-white font-extrabold px-5 py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 text-sm sm:text-base transition">
+          <span>+ Novo Delivery</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase">Em Aberto</p>
+          <p id="statDelAbertos" class="text-xl sm:text-2xl font-extrabold text-[#F59E0B] mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase">Troco na Rua</p>
+          <p id="statDelTroco" class="text-lg sm:text-2xl font-extrabold text-[#0F3D75] mt-0.5">R$ 0,00</p>
+        </div>
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase">Entregues</p>
+          <p id="statDelEntregues" class="text-xl sm:text-2xl font-extrabold text-[#16A34A] mt-0.5">0</p>
+        </div>
+      </div>
+
+      <div id="listaDelivery" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== ABA 5: FECHAMENTO DE CAIXA ÁGIL ==================== -->
+    <section id="sec-caixa" class="hidden space-y-4 animate-slide-up">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#0F3D75]">Fechamento de Caixa Ágil</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Confira o faturamento por data e forma de pagamento</p>
+          </div>
+          <span id="caixaBadgeDia" class="text-xs font-extrabold bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl border border-amber-200">Hoje</span>
+        </div>
+
+        <!-- Filtros rápidos de data -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btnDataHoje" onclick="selecionarDataCaixa('2026-12-18')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#0F3D75] text-white">
+            Hoje (18/12)
+          </button>
+          <button type="button" id="btnDataOntem" onclick="selecionarDataCaixa('2026-12-17')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+            Ontem (17/12)
+          </button>
+          <div class="flex items-center gap-1.5 ml-auto w-full sm:w-auto">
+            <label for="filtroDataCaixa" class="text-xs font-bold text-slate-500">Data:</label>
+            <input type="date" id="filtroDataCaixa" value="2026-12-18" onchange="selecionarDataCaixa(this.value)" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-[#0F3D75] bg-slate-50 focus:outline-none focus:border-[#F59E0B]" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Total do Dia -->
+      <div class="bg-[#0F3D75] text-white p-5 rounded-2xl shadow-md border-b-4 border-[#F59E0B]">
+        <div class="flex items-center justify-between gap-2">
+          <span id="caixaLabelData" class="text-xs font-bold uppercase tracking-wider text-amber-200">Total Faturado • 18/12/2026</span>
+          <span class="bg-emerald-500 text-white text-[11px] px-2.5 py-0.5 rounded-full font-extrabold">Caixa Real</span>
+        </div>
+        <p id="caixaTotalDia" class="text-3xl sm:text-4xl font-extrabold mt-2">R$ 0,00</p>
+        <div class="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/15">
+          <div>
+            <p class="text-[11px] text-blue-100 uppercase font-semibold">🛁 Serviços (Banho/Táxi)</p>
+            <p id="caixaTotalServicos" class="text-lg font-extrabold text-amber-300">R$ 0,00</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-blue-100 uppercase font-semibold">📦 Produtos (Ração/Loja)</p>
+            <p id="caixaTotalProdutos" class="text-lg font-extrabold text-emerald-300">R$ 0,00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Formas de Pagamento -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 uppercase">💵 Dinheiro</p>
+          <p id="caixaDinheiro" class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1.5">R$ 0,00</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 uppercase">💠 Pix</p>
+          <p id="caixaPix" class="text-xl sm:text-2xl font-extrabold text-[#16A34A] mt-1.5">R$ 0,00</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 uppercase">💳 Débito</p>
+          <p id="caixaDebito" class="text-xl sm:text-2xl font-extrabold text-[#0F3D75] mt-1.5">R$ 0,00</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 uppercase">💳 Crédito</p>
+          <p id="caixaCredito" class="text-xl sm:text-2xl font-extrabold text-[#F59E0B] mt-1.5">R$ 0,00</p>
+        </div>
+      </div>
+
+      <!-- Lançamento rápido de balcão -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-[#0F3D75]">Venda rápida no balcão?</h3>
+          <p class="text-xs text-slate-500">Registre uma venda avulsa de ração, petisco ou remédio em segundos.</p>
+        </div>
+        <button onclick="abrirModalVendaBalcao()" class="bg-[#0F3D75] hover:bg-[#164F94] text-white font-bold text-sm px-4 py-3 rounded-xl transition shrink-0">
+          + Lançar Venda Balcão
+        </button>
+      </div>
+
+      <!-- Lista de Movimentações -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="tituloMovsCaixa" class="text-xs sm:text-sm font-extrabold text-[#0F3D75] uppercase tracking-wider">Movimentações do Dia</h3>
+          <span id="contadorMovsCaixa" class="text-xs font-semibold text-slate-500">0 itens</span>
+        </div>
+        <div id="listaMovsCaixa" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navegação Inferior Fixa (Mobile) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,61,117,0.08)] z-30">
+    <div class="grid grid-cols-5 h-16">
+      <button onclick="mudarAba('agenda')" id="mob-tab-agenda" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-[#0F3D75] font-extrabold border-t-2 border-[#F59E0B]">
+        <span class="text-lg leading-none">🛁</span>
+        <span class="text-[10px]">Agenda</span>
+      </button>
+      <button onclick="mudarAba('pets')" id="mob-tab-pets" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 font-semibold border-t-2 border-transparent">
+        <span class="text-lg leading-none">🐶</span>
+        <span class="text-[10px]">Pets</span>
+      </button>
+      <button onclick="mudarAba('taxidog')" id="mob-tab-taxidog" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 font-semibold border-t-2 border-transparent relative">
+        <span id="mob-badge-taxidog" class="absolute top-1 right-2 bg-[#F59E0B] text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+        <span class="text-lg leading-none">🚐</span>
+        <span class="text-[10px]">Táxi Dog</span>
+      </button>
+      <button onclick="mudarAba('delivery')" id="mob-tab-delivery" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 font-semibold border-t-2 border-transparent">
+        <span class="text-lg leading-none">📦</span>
+        <span class="text-[10px]">Delivery</span>
+      </button>
+      <button onclick="mudarAba('caixa')" id="mob-tab-caixa" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 font-semibold border-t-2 border-transparent">
+        <span class="text-lg leading-none">💰</span>
+        <span class="text-[10px]">Caixa</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAIS ==================== -->
+
+  <!-- Modal: Novo Agendamento -->
+  <div id="modalNovoAgendamento" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-[#0F3D75]">Agendar Banho & Tosa</h3>
+        <button onclick="fecharModal('modalNovoAgendamento')" class="p-2 text-slate-400 bg-slate-100 rounded-xl">✕</button>
+      </div>
+      <form onsubmit="salvarAgendamento(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Escolha o Pet</label>
+          <select id="agPetSelect" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Horário</label>
+            <input type="time" id="agHora" required value="10:30" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Valor (R$)</label>
+            <input type="number" step="0.01" min="1" id="agValor" required placeholder="65.00" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Serviço</label>
+          <select id="agServico" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+            <option value="Banho">Banho</option>
+            <option value="Banho + Tosa Higiênica">Banho + Tosa Higiênica</option>
+            <option value="Banho + Tosa Completa">Banho + Tosa Completa</option>
+            <option value="Tosa na Tesoura">Tosa na Tesoura</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full bg-[#F59E0B] hover:bg-[#D97706] text-white font-extrabold py-3.5 rounded-xl shadow-md transition">
+          Confirmar na Agenda
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Cadastrar Pet -->
+  <div id="modalNovoPet" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="tituloModalPet" class="text-lg font-extrabold text-[#0F3D75]">Nova Ficha de Pet</h3>
+        <button onclick="fecharModal('modalNovoPet')" class="p-2 text-slate-400 bg-slate-100 rounded-xl">✕</button>
+      </div>
+      <form onsubmit="salvarPet(event)" class="space-y-3">
+        <input type="hidden" id="petEditId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nome do Pet</label>
+            <input type="text" id="petNome" required placeholder="Ex.: Thor" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Raça / Porte</label>
+            <input type="text" id="petRaca" required placeholder="Ex.: Shih Tzu (P)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nome do Tutor</label>
+            <input type="text" id="petTutor" required placeholder="Ex.: Mariana" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">WhatsApp</label>
+            <input type="text" id="petWhats" required placeholder="85999112233" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Endereço (p/ Táxi Dog / Delivery)</label>
+          <input type="text" id="petEndereco" placeholder="Rua, número e bairro" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Observações / Alertas</label>
+          <textarea id="petObs" rows="2" placeholder="Ex.: Alergia a shampoo comum, medo de secador alto..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <button type="submit" id="btnSalvarPet" class="w-full bg-[#0F3D75] hover:bg-[#164F94] text-white font-extrabold py-3.5 rounded-xl shadow-md transition">
+          Salvar Ficha do Pet
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nova Corrida Táxi Dog -->
+  <div id="modalNovoTaxiDog" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-[#0F3D75]">Nova Busca / Entrega (Táxi Dog)</h3>
+        <button onclick="fecharModal('modalNovoTaxiDog')" class="p-2 text-slate-400 bg-slate-100 rounded-xl">✕</button>
+      </div>
+      <form onsubmit="salvarTaxiDog(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Pet e Tutor</label>
+          <input type="text" id="taxiPet" required placeholder="Ex.: Mel (Tutora Ana)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Endereço</label>
+          <input type="text" id="taxiEndereco" required placeholder="Ex.: Rua Eduardo Perdigão, 310" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tipo</label>
+            <select id="taxiTipo" class="w-full px-3 py-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+              <option value="Buscar em casa">Buscar em casa</option>
+              <option value="Devolver em casa">Devolver em casa</option>
+              <option value="Buscar e Devolver">Buscar e Devolver</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Valor do Serviço (R$)</label>
+            <input type="number" step="0.01" min="0" id="taxiValor" required value="15.00" class="w-full px-3 py-3 rounded-xl border border-slate-300 text-sm font-extrabold" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-[#F59E0B] hover:bg-[#D97706] text-white font-extrabold py-3.5 rounded-xl shadow-md transition">
+          Adicionar na Fila
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Novo Delivery -->
+  <div id="modalNovoDelivery" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-[#0F3D75]">Novo Delivery de Ração</h3>
+        <button onclick="fecharModal('modalNovoDelivery')" class="p-2 text-slate-400 bg-slate-100 rounded-xl">✕</button>
+      </div>
+      <form onsubmit="salvarDelivery(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Cliente</label>
+          <input type="text" id="delCliente" required placeholder="Ex.: Roberto" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Itens do Pedido</label>
+          <input type="text" id="delItens" required placeholder="Ex.: Ração Golden 15kg + Antipulgas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Endereço</label>
+          <input type="text" id="delEndereco" required placeholder="Rua, número e complemento" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Valor (R$)</label>
+            <input type="number" step="0.01" min="1" id="delValor" required oninput="calcTrocoDel()" placeholder="0.00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Pagamento</label>
+            <select id="delPagamento" onchange="toggleTrocoDel()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+              <option value="Pix">Pix</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Débito">Débito</option>
+              <option value="Crédito">Crédito</option>
+            </select>
+          </div>
+        </div>
+        <div id="boxTrocoDel" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-[#0F3D75] uppercase">Troco para (R$):</label>
+            <input type="number" step="0.01" id="delTrocoPara" oninput="calcTrocoDel()" placeholder="200" class="w-24 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-right font-bold text-sm" />
+          </div>
+          <p class="text-xs text-slate-600 text-right">Levar de troco: <strong id="previewTrocoDel" class="text-amber-700">R$ 0,00</strong></p>
+        </div>
+        <button type="submit" class="w-full bg-[#F59E0B] hover:bg-[#D97706] text-white font-extrabold py-3.5 rounded-xl shadow-md transition">
+          Lançar Delivery
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Receber Pagamento (Serviço / Agendamento) -->
+  <div id="modalReceberServico" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-[#0F3D75]">Receber Pagamento</h3>
+        <button onclick="fecharModal('modalReceberServico')" class="p-2 text-slate-400 bg-slate-100 rounded-xl">✕</button>
+      </div>
+      <p id="recDescInfo" class="text-sm text-slate-600 mb-4"></p>
+      <form onsubmit="confirmarRecebimentoServico(event)" class="space-y-3">
+        <input type="hidden" id="recOrigemTipo" />
+        <input type="hidden" id="recOrigemId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Valor (R$)</label>
+            <input type="number" step="0.01" id="recValor" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-base font-extrabold text-[#16A34A]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Forma</label>
+            <select id="recForma" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+              <option value="Pix">Pix</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Débito">Débito</option>
+              <option value="Crédito">Crédito</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-[#16A34A] hover:bg-green-700 text-white font-extrabold py-3.5 rounded-xl shadow-md transition">
+          Confirmar no Caixa
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Venda Rápida de Balcão -->
+  <div id="modalVendaBalcao" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-[#0F3D75]">Venda Rápida no Balcão</h3>
+        <button onclick="fecharModal('modalVendaBalcao')" class="p-2 text-slate-400 bg-slate-100 rounded-xl">✕</button>
+      </div>
+      <form onsubmit="salvarVendaBalcao(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Descrição</label>
+          <input type="text" id="vbDesc" required placeholder="Ex.: Sachê + Coleira" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Valor (R$)</label>
+            <input type="number" step="0.01" min="0.5" id="vbValor" required placeholder="0.00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Pagamento</label>
+            <select id="vbForma" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+              <option value="Pix">Pix</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Débito">Débito</option>
+              <option value="Crédito">Crédito</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-[#0F3D75] hover:bg-[#164F94] text-white font-extrabold py-3.5 rounded-xl shadow-md transition">
+          Registrar no Caixa
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Alterar Nome da Loja (sem usar prompt) -->
+  <div id="modalNomeLoja" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-[#0F3D75]">Nome do Pet Shop</h3>
+        <button onclick="fecharModal('modalNomeLoja')" class="p-1.5 text-slate-400 bg-slate-100 rounded-xl">✕</button>
+      </div>
+      <form onsubmit="salvarNomeLoja(event)" class="space-y-3">
+        <input type="text" id="inputNovoNomeLoja" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+        <button type="submit" class="w-full bg-[#F59E0B] text-white font-extrabold py-3 rounded-xl">Salvar Nome</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Aviso WhatsApp -->
+  <div id="modalWhatsApp" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-slate-800">Avisar Tutor no WhatsApp</h3>
+        <button onclick="fecharModal('modalWhatsApp')" class="p-2 text-slate-400 bg-slate-100 rounded-xl">✕</button>
+      </div>
+      <textarea id="whatsTexto" rows="5" class="w-full p-3.5 rounded-2xl bg-[#E7FFDB] border border-emerald-300 text-sm text-slate-800 font-medium focus:outline-none"></textarea>
+      <div class="grid grid-cols-2 gap-2.5 mt-4">
+        <button onclick="copiarWhats()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 rounded-xl text-sm">📋 Copiar</button>
+        <a id="linkWhats" href="#" target="_blank" rel="noopener noreferrer" onclick="fecharModal('modalWhatsApp')" class="bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold py-3 rounded-xl text-sm text-center shadow-md">Abrir Zap ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastContainer" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-80 z-50 pointer-events-none space-y-2"></div>
+
+  <script>
+    const DATA_HOJE = "2026-12-18";
+
+    const DADOS_INICIAIS = {
+      nomeLoja: "Pet Shop Amigo Fiel",
+      dataCaixa: DATA_HOJE,
+      pets: [
+        {
+          id: 1,
+          nome: "Mel",
+          raca: "Shih Tzu (P)",
+          tutor: "Ana Paula",
+          telefone: "5585999112233",
+          endereco: "Rua Eduardo Perdigão, 310 - Parangaba",
+          obs: "Alergia a shampoo comum — usar hipoalergênico. Adora laço rosa."
+        },
+        {
+          id: 2,
+          nome: "Thor",
+          raca: "Golden Retriever (G)",
+          tutor: "Marcos Vinícius",
+          telefone: "5585998445566",
+          endereco: "Av. Gomes de Matos, 1420 - Montese",
+          obs: "Tem medo do secador muito quente, deixar no morno."
+        },
+        {
+          id: 3,
+          nome: "Pipoca",
+          raca: "Poodle (P)",
+          tutor: "Dona Fátima",
+          telefone: "5585997223344",
+          endereco: "Rua Germano Franck, 605 - Parangaba",
+          obs: "Cuidado com a orelha esquerda (sensível)."
+        }
+      ],
+      agenda: [
+        { id: 1, petId: 1, hora: "09:00", servico: "Banho + Tosa Higiênica", valor: 65.00, status: "pronto", pago: false },
+        { id: 2, petId: 2, hora: "10:00", servico: "Banho", valor: 90.00, status: "banho", pago: false },
+        { id: 3, petId: 3, hora: "11:00", servico: "Banho + Tosa Completa", valor: 85.00, status: "aguardando", pago: false }
+      ],
+      taxiDog: [
+        { id: 1, pet: "Mel (Ana Paula)", endereco: "Rua Eduardo Perdigão, 310", tipo: "Devolver em casa", valor: 15.00, status: "pendente", pago: false },
+        { id: 2, pet: "Thor (Marcos)", endereco: "Av. Gomes de Matos, 1420", tipo: "Buscar e Devolver", valor: 25.00, status: "concluido", pago: true }
+      ],
+      delivery: [
+        { id: 1, cliente: "Carlos Eduardo", itens: "Ração Golden Special 15kg", endereco: "Rua Dedé Brasil, 540", valor: 165.00, pagamento: "Dinheiro", trocoPara: 200.00, status: "em_aberto" },
+        { id: 2, cliente: "Juliana Lima", itens: "Areia Higiênica + Sachê Gato", endereco: "Av. Godofredo Maciel, 980", valor: 58.00, pagamento: "Pix", trocoPara: 0, status: "entregue" }
+      ],
+      movimentacoes: [
+        { id: 1, data: "2026-12-18", descricao: "Táxi Dog — Thor (Buscar e Devolver)", valor: 25.00, forma: "Pix", categoria: "servico", hora: "08:40" },
+        { id: 2, data: "2026-12-18", descricao: "Delivery — Juliana Lima (Areia + Sachê)", valor: 58.00, forma: "Pix", categoria: "produto", hora: "09:15" },
+        { id: 3, data: "2026-12-18", descricao: "Balcão — Coleira + Petiscos", valor: 42.00, forma: "Débito", categoria: "produto", hora: "09:30" },
+        { id: 4, data: "2026-12-17", descricao: "Banhos do dia (Ontem)", valor: 320.00, forma: "Pix", categoria: "servico", hora: "17:00" },
+        { id: 5, data: "2026-12-17", descricao: "Rações e Loja (Ontem)", valor: 245.00, forma: "Crédito", categoria: "produto", hora: "17:30" },
+        { id: 6, data: "2026-12-17", descricao: "Balcão Espécie (Ontem)", valor: 110.00, forma: "Dinheiro", categoria: "produto", hora: "18:00" }
+      ]
+    };
+
+    let estado = carregarEstado();
+
+    function carregarEstado() {
+      try {
+        const salvo = localStorage.getItem("petshop_amigo_fiel_v1");
+        if (salvo) return JSON.parse(salvo);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DADOS_INICIAIS));
+    }
+
+    function salvarEstado() {
+      try {
+        localStorage.setItem("petshop_amigo_fiel_v1", JSON.stringify(estado));
+      } catch (e) {}
+      renderizarTudo();
+    }
+
+    function resetarDemo() {
+      estado = JSON.parse(JSON.stringify(DADOS_INICIAIS));
+      salvarEstado();
+      mostrarToast("Dados de demonstração restaurados!", "info");
+    }
+
+    function fmt(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function horaAgora() {
+      return new Date().toTimeString().slice(0, 5);
+    }
+
+    function fmtDataBR(iso) {
+      if (!iso) return "";
+      const [a, m, d] = iso.split("-");
+      return `${d}/${m}/${a}`;
+    }
+
+    // ==================== NAVEGAÇÃO ====================
+    function mudarAba(aba) {
+      ["agenda", "pets", "taxidog", "delivery", "caixa"].forEach(nome => {
+        document.getElementById(`sec-${nome}`).classList.add("hidden");
+
+        const dBtn = document.getElementById(`desk-tab-${nome}`);
+        if (dBtn) {
+          dBtn.className = "desk-tab flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition text-blue-50 hover:bg-white/10";
+        }
+
+        const mBtn = document.getElementById(`mob-tab-${nome}`);
+        if (mBtn) {
+          mBtn.className = "mob-tab flex flex-col items-center justify-center gap-0.5 text-slate-400 font-semibold border-t-2 border-transparent relative";
+        }
+      });
+
+      document.getElementById(`sec-${aba}`).classList.remove("hidden");
+
+      const actD = document.getElementById(`desk-tab-${aba}`);
+      if (actD) {
+        actD.className = "desk-tab flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition bg-[#F59E0B] text-white shadow";
+      }
+
+      const actM = document.getElementById(`mob-tab-${aba}`);
+      if (actM) {
+        actM.className = "mob-tab flex flex-col items-center justify-center gap-0.5 text-[#0F3D75] font-extrabold border-t-2 border-[#F59E0B] relative";
+      }
+    }
+
+    // ==================== RENDERIZAÇÃO ====================
+    function renderizarTudo() {
+      document.getElementById("nomePetShopDisplay").textContent = estado.nomeLoja;
+      renderizarAgenda();
+      renderizarPets();
+      renderizarTaxiDog();
+      renderizarDelivery();
+      renderizarCaixa();
+    }
+
+    function renderizarAgenda() {
+      const container = document.getElementById("listaAgenda");
+      const aguardando = estado.agenda.filter(a => a.status === "aguardando").length;
+      const banho = estado.agenda.filter(a => a.status === "banho").length;
+      const prontos = estado.agenda.filter(a => a.status === "pronto").length;
+
+      document.getElementById("statAgendaAguardando").textContent = aguardando;
+      document.getElementById("statAgendaBanho").textContent = banho;
+      document.getElementById("statAgendaProntos").textContent = prontos;
+      document.getElementById("desk-badge-agenda").textContent = aguardando + banho + prontos;
+
+      const ordenados = [...estado.agenda].sort((a, b) => a.hora.localeCompare(b.hora));
+
+      container.innerHTML = ordenados.map(ag => {
+        const pet = estado.pets.find(p => p.id === ag.petId) || { nome: "Pet", raca: "-", tutor: "Tutor", telefone: "", obs: "" };
+        let badge = "";
+        let border = "border-slate-200/90";
+        if (ag.status === "aguardando") {
+          badge = `<span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg">⏳ Aguardando</span>`;
+        } else if (ag.status === "banho") {
+          badge = `<span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">🫧 No Banho</span>`;
+          border = "border-amber-300";
+        } else if (ag.status === "pronto") {
+          badge = `<span class="bg-emerald-100 text-emerald-700 text-xs font-extrabold px-2.5 py-1 rounded-lg">✨ Pronto!</span>`;
+          border = "border-emerald-300";
+        } else {
+          badge = `<span class="bg-slate-100 text-slate-400 text-xs font-bold px-2.5 py-1 rounded-lg">✓ Finalizado</span>`;
+        }
+
+        return `
+          <div class="bg-white p-4 rounded-2xl border ${border} shadow-sm ${ag.status === 'finalizado' ? 'opacity-70' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="bg-[#0F3D75] text-white text-xs font-extrabold px-2.5 py-0.5 rounded-lg">${ag.hora}</span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-[#0F3D75]">${pet.nome}</h3>
+                  <span class="text-xs text-slate-500">(${pet.raca})</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1"><strong>${ag.servico}</strong> • Tutor: ${pet.tutor}</p>
+                ${pet.obs ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-lg mt-1.5 inline-block">⚠️ ${pet.obs}</p>` : ''}
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-lg font-extrabold text-[#0F3D75]">${fmt(ag.valor)}</p>
+                ${ag.pago ? `<span class="text-[11px] font-bold text-emerald-600">Pago</span>` : `<span class="text-[11px] font-bold text-slate-400">Em aberto</span>`}
+              </div>
+            </div>
+
+            <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              ${badge}
+              <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                ${ag.status === 'aguardando' ? `<button onclick="avancarStatusAgenda(${ag.id}, 'banho')" class="flex-1 sm:flex-initial bg-[#F59E0B] text-white font-bold text-xs px-3.5 py-2 rounded-xl">🫧 Iniciar Banho</button>` : ''}
+                ${ag.status === 'banho' ? `<button onclick="avancarStatusAgenda(${ag.id}, 'pronto')" class="flex-1 sm:flex-initial bg-emerald-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl">✨ Marcar Pronto</button>` : ''}
+                ${ag.status === 'pronto' ? `<button onclick="avisarPetPronto(${ag.id})" class="flex-1 sm:flex-initial bg-[#25D366] text-white font-extrabold text-xs px-3.5 py-2 rounded-xl">💬 Avisar Zap</button>` : ''}
+                ${!ag.pago ? `<button onclick="abrirReceberServico('agenda', ${ag.id}, '${pet.nome} — ${ag.servico}', ${ag.valor})" class="flex-1 sm:flex-initial bg-[#0F3D75] text-white font-bold text-xs px-3.5 py-2 rounded-xl">💰 Receber</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderizarPets() {
+      const container = document.getElementById("listaPets");
+      const q = (document.getElementById("buscaPetInput").value || "").toLowerCase().trim();
+      const filtrados = estado.pets.filter(p =>
+        p.nome.toLowerCase().includes(q) || p.tutor.toLowerCase().includes(q) || p.raca.toLowerCase().includes(q)
+      );
+
+      if (filtrados.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-center py-6 text-sm text-slate-400">Nenhum pet encontrado.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtrados.map(p => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-[#0F3D75]">🐾 ${p.nome}</h3>
+              <p class="text-xs font-semibold text-slate-500">${p.raca}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="abrirModalEditarPet(${p.id})" class="text-xs font-bold bg-slate-100 text-[#0F3D75] px-3 py-1.5 rounded-xl hover:bg-slate-200 transition">
+                ✏️ Editar
+              </button>
+              <button onclick="agendarRapido(${p.id})" class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl hover:bg-amber-200 transition">
+                + Agendar
+              </button>
+            </div>
+          </div>
+          <div class="text-xs text-slate-600 space-y-0.5">
+            <p><strong>Tutor:</strong> ${p.tutor} • ${p.telefone}</p>
+            ${p.endereco ? `<p>📍 ${p.endereco}</p>` : ''}
+          </div>
+          ${p.obs ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">⚠️ ${p.obs}</p>` : `<p class="text-xs text-slate-400 italic">Sem observações especiais.</p>`}
+        </div>
+      `).join("");
+    }
+
+    function renderizarTaxiDog() {
+      const container = document.getElementById("listaTaxiDog");
+      const pendentes = estado.taxiDog.filter(t => t.status === "pendente");
+      const totalTaxas = estado.taxiDog.reduce((acc, t) => acc + t.valor, 0);
+
+      document.getElementById("statTaxiPendentes").textContent = pendentes.length;
+      document.getElementById("statTaxiTotalTaxas").textContent = fmt(totalTaxas);
+      document.getElementById("desk-badge-taxidog").textContent = pendentes.length;
+      document.getElementById("mob-badge-taxidog").textContent = pendentes.length;
+
+      container.innerHTML = estado.taxiDog.map(t => `
+        <div class="bg-white p-4 rounded-2xl border ${t.status === 'pendente' ? 'border-amber-300' : 'border-slate-200/90 opacity-75'} shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase bg-blue-50 text-[#0F3D75] px-2 py-0.5 rounded-md border border-blue-200">${t.tipo}</span>
+              <h3 class="text-base font-extrabold text-[#0F3D75] mt-1">${t.pet}</h3>
+              <p class="text-xs text-slate-600 mt-0.5">📍 ${t.endereco}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-lg font-extrabold text-[#0F3D75]">${fmt(t.valor)}</p>
+              <span class="text-[11px] font-bold ${t.pago ? 'text-emerald-600' : 'text-amber-700'}">${t.pago ? 'Pago' : 'A receber'}</span>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold ${t.status === 'pendente' ? 'text-amber-700' : 'text-emerald-600'}">
+              ${t.status === 'pendente' ? '🚐 Na fila' : '✅ Concluído'}
+            </span>
+            <div class="flex gap-2">
+              ${!t.pago ? `<button onclick="abrirReceberServico('taxidog', ${t.id}, 'Táxi Dog — ${t.pet}', ${t.valor})" class="bg-[#0F3D75] text-white font-bold text-xs px-3 py-2 rounded-xl">💰 Receber</button>` : ''}
+              ${t.status === 'pendente' ? `<button onclick="concluirTaxiDog(${t.id})" class="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl">✓ Feito</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderizarDelivery() {
+      const container = document.getElementById("listaDelivery");
+      const abertos = estado.delivery.filter(d => d.status !== "entregue");
+      const entregues = estado.delivery.filter(d => d.status === "entregue");
+      const trocoRua = abertos.reduce((acc, d) => (d.pagamento === "Dinheiro" && d.trocoPara > d.valor) ? acc + (d.trocoPara - d.valor) : acc, 0);
+
+      document.getElementById("statDelAbertos").textContent = abertos.length;
+      document.getElementById("statDelTroco").textContent = fmt(trocoRua);
+      document.getElementById("statDelEntregues").textContent = entregues.length;
+      document.getElementById("desk-badge-delivery").textContent = abertos.length;
+
+      container.innerHTML = estado.delivery.map(d => {
+        const temTroco = d.pagamento === "Dinheiro" && d.trocoPara > d.valor;
+        const troco = temTroco ? d.trocoPara - d.valor : 0;
+        return `
+          <div class="bg-white p-4 rounded-2xl border ${d.status === 'entregue' ? 'border-slate-200/90 opacity-75' : 'border-amber-300'} shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-[#0F3D75]">${d.cliente}</h3>
+                <p class="text-xs font-semibold text-slate-700 mt-0.5">🛍️ ${d.itens}</p>
+                <p class="text-xs text-slate-500 mt-0.5">📍 ${d.endereco}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-lg font-extrabold text-[#0F3D75]">${fmt(d.valor)}</p>
+                <span class="text-xs font-bold text-slate-500">${d.pagamento}</span>
+              </div>
+            </div>
+            ${temTroco && d.status !== 'entregue' ? `
+              <div class="mt-2.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl flex justify-between items-center text-xs">
+                <span class="font-semibold text-slate-700">Troco p/ ${fmt(d.trocoPara)}</span>
+                <strong class="text-amber-800">Levar ${fmt(troco)}</strong>
+              </div>
+            ` : ''}
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-bold ${d.status === 'entregue' ? 'text-emerald-600' : 'text-amber-700'}">
+                ${d.status === 'entregue' ? '✅ Entregue e baixado' : '📦 Em aberto'}
+              </span>
+              ${d.status !== 'entregue' ? `
+                <button onclick="concluirDelivery(${d.id})" class="bg-emerald-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl">
+                  ✓ Confirmar Entrega & Pago
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selecionarDataCaixa(iso) {
+      if (!iso) return;
+      estado.dataCaixa = iso;
+      document.getElementById("filtroDataCaixa").value = iso;
+      renderizarCaixa();
+    }
+
+    function renderizarCaixa() {
+      const dataFiltro = estado.dataCaixa || DATA_HOJE;
+      document.getElementById("filtroDataCaixa").value = dataFiltro;
+
+      const badge = document.getElementById("caixaBadgeDia");
+      badge.textContent = dataFiltro === "2026-12-18" ? "Hoje" : (dataFiltro === "2026-12-17" ? "Ontem" : fmtDataBR(dataFiltro));
+
+      document.getElementById("btnDataHoje").className = dataFiltro === "2026-12-18"
+        ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#0F3D75] text-white"
+        : "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-700";
+
+      document.getElementById("btnDataOntem").className = dataFiltro === "2026-12-17"
+        ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#0F3D75] text-white"
+        : "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-700";
+
+      // Topo sempre mostra hoje
+      const movsHoje = estado.movimentacoes.filter(m => m.data === DATA_HOJE);
+      const totalHoje = movsHoje.reduce((acc, m) => acc + m.valor, 0);
+      document.getElementById("headerTotalHoje").textContent = fmt(totalHoje);
+
+      const movs = estado.movimentacoes.filter(m => m.data === dataFiltro);
+      let dinheiro = 0, pix = 0, debito = 0, credito = 0, servicos = 0, produtos = 0;
+
+      movs.forEach(m => {
+        if (m.forma === "Dinheiro") dinheiro += m.valor;
+        else if (m.forma === "Pix") pix += m.valor;
+        else if (m.forma === "Débito") debito += m.valor;
+        else if (m.forma === "Crédito") credito += m.valor;
+
+        if (m.categoria === "servico") servicos += m.valor;
+        else produtos += m.valor;
+      });
+
+      document.getElementById("caixaLabelData").textContent = `Total Faturado • ${fmtDataBR(dataFiltro)}`;
+      document.getElementById("caixaTotalDia").textContent = fmt(dinheiro + pix + debito + credito);
+      document.getElementById("caixaTotalServicos").textContent = fmt(servicos);
+      document.getElementById("caixaTotalProdutos").textContent = fmt(produtos);
+      document.getElementById("caixaDinheiro").textContent = fmt(dinheiro);
+      document.getElementById("caixaPix").textContent = fmt(pix);
+      document.getElementById("caixaDebito").textContent = fmt(debito);
+      document.getElementById("caixaCredito").textContent = fmt(credito);
+      document.getElementById("contadorMovsCaixa").textContent = `${movs.length} lançamentos`;
+
+      const lista = document.getElementById("listaMovsCaixa");
+      if (movs.length === 0) {
+        lista.innerHTML = `<p class="py-6 text-center text-sm text-slate-400">Nenhuma movimentação nesta data.</p>`;
+        return;
+      }
+
+      lista.innerHTML = [...movs].reverse().map(m => `
+        <div class="py-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-sm font-bold text-[#0F3D75]">${m.descricao}</p>
+            <p class="text-xs text-slate-400">${m.hora} • ${m.forma} • ${m.categoria === 'servico' ? 'Serviço' : 'Produto'}</p>
+          </div>
+          <p class="text-sm sm:text-base font-extrabold text-emerald-600">+ ${fmt(m.valor)}</p>
+        </div>
+      `).join("");
+    }
+
+    // ==================== AÇÕES ====================
+    function abrirModalNovoAgendamento() {
+      const sel = document.getElementById("agPetSelect");
+      sel.innerHTML = estado.pets.map(p => `<option value="${p.id}">${p.nome} — ${p.tutor}</option>`).join("");
+      document.getElementById("modalNovoAgendamento").classList.remove("hidden");
+    }
+
+    function agendarRapido(petId) {
+      abrirModalNovoAgendamento();
+      document.getElementById("agPetSelect").value = petId;
+    }
+
+    function salvarAgendamento(e) {
+      e.preventDefault();
+      estado.agenda.push({
+        id: Date.now(),
+        petId: parseInt(document.getElementById("agPetSelect").value),
+        hora: document.getElementById("agHora").value,
+        servico: document.getElementById("agServico").value,
+        valor: parseFloat(document.getElementById("agValor").value),
+        status: "aguardando",
+        pago: false
+      });
+      fecharModal("modalNovoAgendamento");
+      salvarEstado();
+      mostrarToast("Agendamento adicionado!");
+    }
+
+    function avancarStatusAgenda(id, novoStatus) {
+      const ag = estado.agenda.find(a => a.id === id);
+      if (!ag) return;
+      ag.status = novoStatus;
+      salvarEstado();
+      mostrarToast(novoStatus === "banho" ? "🫧 Pet foi para o banho!" : "✨ Pet marcado como pronto!");
+    }
+
+    function avisarPetPronto(id) {
+      const ag = estado.agenda.find(a => a.id === id);
+      if (!ag) return;
+      const pet = estado.pets.find(p => p.id === ag.petId);
+      const nomeTutor = pet ? pet.tutor : "cliente";
+      const nomePet = pet ? pet.nome : "seu pet";
+      const fone = pet ? pet.telefone.replace(/\D/g, "") : "";
+      const texto = `Olá, *${nomeTutor}*! Tudo bem? 🐾\n\nO(a) *${nomePet}* já está cheiroso(a) e *pronto(a)* aqui no *${estado.nomeLoja}*!\n\nValor do serviço (${ag.servico}): *${fmt(ag.valor)}*.\n\nPode vir buscar quando quiser! 😊`;
+      document.getElementById("whatsTexto").value = texto;
+      document.getElementById("linkWhats").href = `https://wa.me/${fone}?text=${encodeURIComponent(texto)}`;
+      document.getElementById("modalWhatsApp").classList.remove("hidden");
+    }
+
+    function abrirModalNovoPet() {
+      document.getElementById("petEditId").value = "";
+      document.getElementById("tituloModalPet").textContent = "Nova Ficha de Pet";
+      document.getElementById("btnSalvarPet").textContent = "Salvar Ficha do Pet";
+      document.getElementById("petNome").value = "";
+      document.getElementById("petRaca").value = "";
+      document.getElementById("petTutor").value = "";
+      document.getElementById("petWhats").value = "";
+      document.getElementById("petEndereco").value = "";
+      document.getElementById("petObs").value = "";
+      document.getElementById("modalNovoPet").classList.remove("hidden");
+    }
+
+    function abrirModalEditarPet(id) {
+      const p = estado.pets.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById("petEditId").value = p.id;
+      document.getElementById("tituloModalPet").textContent = `Editar Ficha — ${p.nome}`;
+      document.getElementById("btnSalvarPet").textContent = "Salvar Alterações";
+      document.getElementById("petNome").value = p.nome || "";
+      document.getElementById("petRaca").value = p.raca || "";
+      document.getElementById("petTutor").value = p.tutor || "";
+      document.getElementById("petWhats").value = p.telefone || "";
+      document.getElementById("petEndereco").value = p.endereco || "";
+      document.getElementById("petObs").value = p.obs || "";
+      document.getElementById("modalNovoPet").classList.remove("hidden");
+    }
+
+    function salvarPet(e) {
+      e.preventDefault();
+      const editId = document.getElementById("petEditId").value;
+      const dadosPet = {
+        nome: document.getElementById("petNome").value.trim(),
+        raca: document.getElementById("petRaca").value.trim(),
+        tutor: document.getElementById("petTutor").value.trim(),
+        telefone: document.getElementById("petWhats").value.trim(),
+        endereco: document.getElementById("petEndereco").value.trim(),
+        obs: document.getElementById("petObs").value.trim()
+      };
+
+      if (editId) {
+        const idx = estado.pets.findIndex(p => p.id === parseInt(editId));
+        if (idx !== -1) {
+          estado.pets[idx] = { ...estado.pets[idx], ...dadosPet };
+        }
+        mostrarToast("✏️ Ficha do pet atualizada!");
+      } else {
+        estado.pets.unshift({
+          id: Date.now(),
+          ...dadosPet
+        });
+        mostrarToast("🐶 Pet cadastrado com sucesso!");
+      }
+
+      e.target.reset();
+      document.getElementById("petEditId").value = "";
+      fecharModal("modalNovoPet");
+      salvarEstado();
+    }
+
+    function abrirModalNovoTaxiDog() {
+      document.getElementById("modalNovoTaxiDog").classList.remove("hidden");
+    }
+
+    function salvarTaxiDog(e) {
+      e.preventDefault();
+      estado.taxiDog.unshift({
+        id: Date.now(),
+        pet: document.getElementById("taxiPet").value.trim(),
+        endereco: document.getElementById("taxiEndereco").value.trim(),
+        tipo: document.getElementById("taxiTipo").value,
+        valor: parseFloat(document.getElementById("taxiValor").value),
+        status: "pendente",
+        pago: false
+      });
+      e.target.reset();
+      fecharModal("modalNovoTaxiDog");
+      salvarEstado();
+      mostrarToast("🚐 Corrida adicionada na fila!");
+    }
+
+    function concluirTaxiDog(id) {
+      const t = estado.taxiDog.find(x => x.id === id);
+      if (!t) return;
+      t.status = "concluido";
+      salvarEstado();
+      mostrarToast("✓ Corrida concluída!");
+    }
+
+    function abrirModalNovoDelivery() {
+      toggleTrocoDel();
+      document.getElementById("modalNovoDelivery").classList.remove("hidden");
+    }
+
+    function toggleTrocoDel() {
+      const pag = document.getElementById("delPagamento").value;
+      document.getElementById("boxTrocoDel").classList.toggle("hidden", pag !== "Dinheiro");
+    }
+
+    function calcTrocoDel() {
+      const v = parseFloat(document.getElementById("delValor").value) || 0;
+      const p = parseFloat(document.getElementById("delTrocoPara").value) || 0;
+      document.getElementById("previewTrocoDel").textContent = fmt(p > v ? p - v : 0);
+    }
+
+    function salvarDelivery(e) {
+      e.preventDefault();
+      const pag = document.getElementById("delPagamento").value;
+      estado.delivery.unshift({
+        id: Date.now(),
+        cliente: document.getElementById("delCliente").value.trim(),
+        itens: document.getElementById("delItens").value.trim(),
+        endereco: document.getElementById("delEndereco").value.trim(),
+        valor: parseFloat(document.getElementById("delValor").value),
+        pagamento: pag,
+        trocoPara: pag === "Dinheiro" ? (parseFloat(document.getElementById("delTrocoPara").value) || 0) : 0,
+        status: "em_aberto"
+      });
+      e.target.reset();
+      fecharModal("modalNovoDelivery");
+      salvarEstado();
+      mostrarToast("📦 Delivery adicionado!");
+    }
+
+    function concluirDelivery(id) {
+      const d = estado.delivery.find(x => x.id === id);
+      if (!d) return;
+      d.status = "entregue";
+      estado.movimentacoes.push({
+        id: Date.now(),
+        data: DATA_HOJE,
+        descricao: `Delivery — ${d.cliente} (${d.itens})`,
+        valor: d.valor,
+        forma: d.pagamento,
+        categoria: "produto",
+        hora: horaAgora()
+      });
+      salvarEstado();
+      mostrarToast(`💰 ${fmt(d.valor)} (${d.pagamento}) entrou no caixa!`);
+    }
+
+    function abrirReceberServico(tipo, id, desc, valor) {
+      document.getElementById("recOrigemTipo").value = tipo;
+      document.getElementById("recOrigemId").value = id;
+      document.getElementById("recDescInfo").textContent = desc;
+      document.getElementById("recValor").value = valor.toFixed(2);
+      document.getElementById("modalReceberServico").classList.remove("hidden");
+    }
+
+    function confirmarRecebimentoServico(e) {
+      e.preventDefault();
+      const tipo = document.getElementById("recOrigemTipo").value;
+      const id = parseInt(document.getElementById("recOrigemId").value);
+      const valor = parseFloat(document.getElementById("recValor").value);
+      const forma = document.getElementById("recForma").value;
+      const desc = document.getElementById("recDescInfo").textContent;
+
+      if (tipo === "agenda") {
+        const ag = estado.agenda.find(a => a.id === id);
+        if (ag) { ag.pago = true; if (ag.status === "pronto") ag.status = "finalizado"; }
+      } else if (tipo === "taxidog") {
+        const t = estado.taxiDog.find(x => x.id === id);
+        if (t) { t.pago = true; t.status = "concluido"; }
+      }
+
+      estado.movimentacoes.push({
+        id: Date.now(),
+        data: DATA_HOJE,
+        descricao: desc,
+        valor,
+        forma,
+        categoria: "servico",
+        hora: horaAgora()
+      });
+
+      fecharModal("modalReceberServico");
+      salvarEstado();
+      mostrarToast(`💰 ${fmt(valor)} (${forma}) lançado no caixa!`);
+    }
+
+    function abrirModalVendaBalcao() {
+      document.getElementById("modalVendaBalcao").classList.remove("hidden");
+    }
+
+    function salvarVendaBalcao(e) {
+      e.preventDefault();
+      const desc = document.getElementById("vbDesc").value.trim();
+      const valor = parseFloat(document.getElementById("vbValor").value);
+      const forma = document.getElementById("vbForma").value;
+      estado.movimentacoes.push({
+        id: Date.now(),
+        data: DATA_HOJE,
+        descricao: `Balcão — ${desc}`,
+        valor,
+        forma,
+        categoria: "produto",
+        hora: horaAgora()
+      });
+      e.target.reset();
+      fecharModal("modalVendaBalcao");
+      salvarEstado();
+      mostrarToast(`💰 Venda de ${fmt(valor)} registrada!`);
+    }
+
+    function abrirModalNomeLoja() {
+      document.getElementById("inputNovoNomeLoja").value = estado.nomeLoja;
+      document.getElementById("modalNomeLoja").classList.remove("hidden");
+    }
+
+    function salvarNomeLoja(e) {
+      e.preventDefault();
+      estado.nomeLoja = document.getElementById("inputNovoNomeLoja").value.trim();
+      fecharModal("modalNomeLoja");
+      salvarEstado();
+      mostrarToast("Nome atualizado!");
+    }
+
+    function copiarWhats() {
+      const ta = document.getElementById("whatsTexto");
+      ta.select();
+      document.execCommand("copy");
+      mostrarToast("📋 Texto copiado!");
+    }
+
+    function fecharModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function mostrarToast(msg, tipo = "success") {
+      const c = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `${tipo === 'info' ? 'bg-[#0F3D75] border-amber-400' : 'bg-emerald-600 border-emerald-400'} text-white border px-4 py-3 rounded-2xl shadow-lg text-sm font-bold animate-slide-up`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 250); }, 2600);
+    }
+
+    window.addEventListener("DOMContentLoaded", renderizarTudo);
+  </script>
+</body>
+</html>
